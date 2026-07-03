@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Do you love me twin?</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    background:#ffeef8;
+    font-family:system-ui,sans-serif;
+    overflow:hidden;
+    padding:20px;
+}
+
+h1{
+    color:#ff4f8b;
+    font-size:clamp(2rem,6vw,3rem);
+    text-align:center;
+    margin-bottom:50px;
+}
+
+.btns{
+    position:relative;
+    width:min(95vw,550px);
+    height:220px;
+}
+
+button{
+    position:absolute;
+    padding:15px 35px;
+    font-size:1.2rem;
+    font-weight:bold;
+    border:none;
+    border-radius:999px;
+    cursor:pointer;
+    box-shadow:0 6px 18px rgba(0,0,0,.15);
+    transition:.2s;
+    user-select:none;
+    -webkit-user-select:none;
+    touch-action:manipulation;
+}
+
+#yes{
+    left:10%;
+    top:90px;
+    background:#ff4f8b;
+    color:white;
+}
+
+#yes:hover{
+    transform:scale(1.08);
+}
+
+#no{
+    left:70%;
+    top:90px;
+    background:#dcdcdc;
+    color:#333;
+}
+
+#msg{
+    display:none;
+    width:100%;
+    text-align:center;
+    font-size:clamp(2rem,7vw,4rem);
+    color:#ff4f8b;
+    font-weight:800;
+    line-height:1.2;
+    padding:0 20px;
+}
+
+canvas{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+}
+
+@media (max-width:500px){
+
+    .btns{
+        width:95vw;
+        height:250px;
+    }
+
+    #yes{
+        left:5%;
+    }
+
+    #no{
+        left:72%;
+    }
+
+    button{
+        padding:14px 28px;
+        font-size:1rem;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h1 id="text">Do you love me twin?</h1>
+
+<div class="btns">
+    <button id="yes">Yes ❤️</button>
+    <button id="no">No</button>
+</div>
+
+<div id="msg">❤️ Thank You, Pookie! ❤️</div>
+
+<canvas id="confetti"></canvas>
+
+<script>
+const yes=document.getElementById("yes");
+const no=document.getElementById("no");
+const text=document.getElementById("text");
+const msg=document.getElementById("msg");
+const btns=document.querySelector(".btns");
+
+const canvas=document.getElementById("confetti");
+const ctx=canvas.getContext("2d");
+
+function resizeCanvas(){
+    canvas.width=window.innerWidth;
+    canvas.height=window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener("resize",resizeCanvas);
+
+let confetti=[];
+
+yes.addEventListener("click",()=>{
+
+    text.style.display="none";
+    btns.style.display="none";
+    msg.style.display="block";
+
+    confetti=[];
+
+    for(let i=0;i<250;i++){
+        confetti.push({
+            x:Math.random()*canvas.width,
+            y:-Math.random()*canvas.height,
+            r:Math.random()*5+3,
+            speed:Math.random()*5+2,
+            color:`hsl(${Math.random()*360},80%,60%)`
+        });
+    }
+
+    animateConfetti();
+});
+
+function moveNo(e){
+
+    if(e.cancelable){
+        e.preventDefault();
+    }
+
+    const area=btns.getBoundingClientRect();
+
+    const maxX=area.width-no.offsetWidth;
+    const maxY=area.height-no.offsetHeight;
+
+    no.style.left=(Math.random()*maxX)+"px";
+    no.style.top=(Math.random()*maxY)+"px";
+}
+
+no.addEventListener("mouseover",moveNo);
+no.addEventListener("mouseenter",moveNo);
+no.addEventListener("touchstart",moveNo,{passive:false});
+no.addEventListener("click",moveNo);
+
+function animateConfetti(){
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    for(let i=confetti.length-1;i>=0;i--){
+
+        const p=confetti[i];
+
+        ctx.beginPath();
+        ctx.fillStyle=p.color;
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fill();
+
+        p.y+=p.speed;
+
+        if(p.y>canvas.height+20){
+            confetti.splice(i,1);
+        }
+    }
+
+    if(confetti.length){
+        requestAnimationFrame(animateConfetti);
+    }
+}
+</script>
+
+</body>
+</html>
